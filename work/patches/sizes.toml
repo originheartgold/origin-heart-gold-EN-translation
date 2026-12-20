@@ -20,6 +20,10 @@ bss = 0x3C020
 size = 0x106A0
 bss = 0x0
 
+[overlay8]
+size = 0x1BA40
+bss = 0x0
+
 [overlay14]
 size = 0x52540
 bss = 0x33C0

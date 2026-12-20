@@ -114,6 +114,9 @@ UNCOVERED = {
                                        "protection unit and never freezes there. The layer's freeze part runs "
                                        "emu_hang.py --case victory_road_arch on melonDS (build passes, untouched "
                                        "Chinese ROM hangs at 0x0204FAD8); see D-2415.",
+    "battle-anim-move-x-null-sprite": "No scenario in this unified runner: DeSmuME does not emulate the ARM9 "
+                                      "protection unit, so the NULL write in MoveBattlerX never freezes it. "
+                                      "Reproduced and checked on melonDS 1.1 and DSperate (see fix.toml).",
     "honey-gather": "Dedicated emu_honey_gather.py checks native rewards and Bag insertion; run separately.",
     "startup-content-warning": "Dedicated emu_startup_warning.py captures the native startup screens; run separately.",
     "zero-pp-struggle": "No scenario in this unified runner; emu_struggle.py separately verifies paired "

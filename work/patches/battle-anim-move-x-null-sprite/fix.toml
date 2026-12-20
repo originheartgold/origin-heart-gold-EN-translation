@@ -1,0 +1,45 @@
+id = "battle-anim-move-x-null-sprite"
+title = "Battle: Petal Blizzard no longer freezes when a foe fainted earlier in the same turn"
+kind = "code"
+enabled = false
+decisions = ["D-2387"]
+requires = []
+asm = "battle-anim-move-x-null-sprite.asm"
+why = """
+Players: in a double battle, Petal Blizzard can freeze the game as its petals start. It happens when one foe
+has already fainted earlier in the same turn (here: Thunderbolt knocks out Golbat, the other foe uses Protect,
+then Venusaur uses Petal Blizzard; Route 12, the hidden ninja trainer's Golbat and Skuntank). Reproduced on
+melonDS 1.1 (interpreter: data abort at 0x020087B4; recompiler: prefetch abort) and on DSperate, a separate
+emulator, with the rc8 release; the same battle with no foe fainted first, or with the other foe attacking
+instead of protecting, goes on. Real hardware and DeSmuME are untested.
+
+Status: disabled. A hack gameplay bug fixed as a separate patch per D-2387: the standard build keeps the
+Chinese behaviour until the user decides; build it with `build.py --only battle-anim-move-x-null-sprite`.
+Notes: work/notes/battle-anim-move-x-null-sprite_fix.md.
+
+Technical: the crash is in the game's own animation script command MoveBattlerX (overlay 8; the same code as
+BattleAnimScriptFunc_MoveBattlerX in pret/pokeplatinum), which Origin's Petal Blizzard animation uses on its
+targets. Its setup (0x021ED978) stores the chosen battler's sprite (0x021E89E0) at +0x18 without checking it,
+and its task (0x021ED8F1) writes the sprite's X every frame. A battler that fainted earlier in the turn has no
+sprite: the pointer is NULL, and the write 'strh r2, [r0, #0x26]' at 0x020087B4 (abort LR 0x021ED963) hits
+address 0x26. The twin command MoveBattlerX2 checks for a NULL sprite and ends; MoveBattlerX does not.
+"""
+what = """
+Old: MoveBattlerX on a battler with no sprite -> task writes the sprite's X through NULL -> data abort.
+New: the setup checks the sprite and, when it is NULL, frees its context and returns through its existing
+'no battler' exit (0x021EDA22) without starting the task; the fainted Pokémon is not on screen, so there is
+nothing to move. To make room in place, the offset's sign flip is one 'neg' (the same low 16 bits); the
+re-laid block keeps its length and literal pool (0x30 bytes). Not changed: every animation step on a battler
+that is on screen, the task, its timing and the other script commands.
+"""
+evidence = [
+  "work/notes/battle-anim-move-x-null-sprite_fix.md: reproduction on melonDS 1.1 and DSperate with the rc8 build, the abort registers, the before/after runs",
+  "pret/pokeplatinum src/battle_anim/script_funcs_3.c: BattleAnimScriptFunc_MoveBattlerX (no NULL check) and BattleAnimTask_MoveBattlerX2 (NULL check), the same code as overlay 8 here",
+]
+
+[[code]]
+id = "battle-anim-move-x-null-sprite-setup"
+file = "overlay8"
+offset = "0x8C9C"
+expect = "1C21 3114 61A0 F00D FA59 1C28 1C31 F7FD FA87 2800 DC04 200C 5E21 380D 4348 81A0 6E60 4902 1C22 F7F7 FC95 BD70 D8F1 021E"
+notes = "MoveBattlerX setup (0x021ED978), from the sprite store (0x021EDA3C) through the literal pool: returns through the 'no battler' exit when the battler has no sprite (fainted this turn) instead of starting a task that writes through NULL. Re-laid in place; the guards in the asm pin every original halfword."
