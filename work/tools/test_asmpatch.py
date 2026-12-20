@@ -635,7 +635,7 @@ class Synthetic(unittest.TestCase):
     @needs_armips
     def test_every_source_assembles_without_the_rom(self):
         summary = A.synthetic(ARMIPS)
-        self.assertIn(f"{len(ASM_FIXES) + 7} armips fixes assembled without the ROM", summary)
+        self.assertIn(f"{len(ASM_FIXES) + 8} armips fixes assembled without the ROM", summary)
 
 
 @needs_armips
@@ -676,7 +676,8 @@ class RealFixes(unittest.TestCase):
 
     def test_every_armips_fix_has_a_source(self):
         expected = sorted((*ASM_FIXES, "honey-gather", "petilil-hisuian-lilligant", "startup-content-warning",
-                           "battle-faint-cry", "battle-hit-sound", "double-battle-single-fallback", "ability-banner"))
+                           "battle-faint-cry", "battle-hit-sound", "double-battle-single-fallback", "ability-banner",
+                           "battle-anim-move-x-null-sprite"))
         self.assertEqual(sorted(f["id"] for f in A.asm_fixes(self.fixes.values())), expected)
 
     def test_antipiracy_stubs(self):
@@ -812,6 +813,16 @@ class RealFixes(unittest.TestCase):
         }
         _, report = self.check_golden("battle-faint-cry", ["battle-faint-cry"])
         self.assertEqual({r["fix"] for r in report["code_regions"]}, {"battle-faint-cry"})
+
+    def test_battle_anim_move_x_null_sprite_source_golden(self):
+        # Isolated golden (D-2387, merged disabled); the combined set stays the reviewed baseline. The
+        # overlay8 hash comes from the rc8 English build's overlay 8, which no other fix touches.
+        GOLDEN["battle-anim-move-x-null-sprite"] = {
+            "overlay8": "1d9f329b00f1bc5bde92d958c9341505173fa95e",
+            "y9": "14a857a74185e918becc63b963a4a7b5a0cf8688",
+        }
+        _, report = self.check_golden("battle-anim-move-x-null-sprite", ["battle-anim-move-x-null-sprite"])
+        self.assertEqual({r["fix"] for r in report["code_regions"]}, {"battle-anim-move-x-null-sprite"})
 
     def test_battle_hit_sound_source_golden(self):
         # Isolated golden (D-2342); the combined set stays the reviewed baseline.

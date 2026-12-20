@@ -1,0 +1,58 @@
+; battle-anim-move-x-null-sprite - disassembly snapshot of battle-anim-move-x-null-sprite.asm: every edit, old -> new. Generated; do not edit.
+; Regenerate: python3 work/tools/asmpatch.py listing --write battle-anim-move-x-null-sprite   (check.py --full fails when it is stale)
+; Old: the Chinese ROM. New: battle-anim-move-x-null-sprite.asm assembled alone over it by armips v0.11.0.
+; Disassembly: capstone 5.0.9 (UAL syntax). '  ' unchanged context, '- ' old, '+ ' new;
+; addresses are RAM addresses, Thumb bytes are halfwords, ARM bytes words; data rows are what one
+; statement writes (u16 rows of a string or key row with their characters, '|' = 0xFFFF end).
+
+== overlay8+0x8C82 (RAM 0x021EDA22), 8 bytes, thumb: read-only guard (the source checks these bytes and writes none of them)
+  021EDA22  1C20       adds r0, r4, #0
+  021EDA24  F62D FC8A  bl #0x201b33c
+  021EDA28  BD70       pop {r4, r5, r6, pc}
+
+== overlay8+0x8C9C (RAM 0x021EDA3C), 48 bytes, thumb: battle-anim-move-x-null-sprite-setup
+  021EDA38  F7FA FFD2  bl #0x21e89e0
+- 021EDA3C  1C21       adds r1, r4, #0
+- 021EDA3E  3114       adds r1, #0x14
+- 021EDA40  61A0       str r0, [r4, #0x18]
+- 021EDA42  F00D FA59  bl #0x21faef8  ; GetMonSpritePos
+- 021EDA46  1C28       adds r0, r5, #0
+- 021EDA48  1C31       adds r1, r6, #0
+- 021EDA4A  F7FD FA87  bl #0x21eaf5c  ; GetTransformDirectionX
+- 021EDA4E  2800       cmp r0, #0
+- 021EDA50  DC04       bgt #0x21eda5c
+- 021EDA52  200C       movs r0, #0xc
+- 021EDA54  5E21       ldrsh r1, [r4, r0]
+- 021EDA56  380D       subs r0, #0xd
+- 021EDA58  4348       muls r0, r1, r0
+- 021EDA5A  81A0       strh r0, [r4, #0xc]
+- 021EDA5C  6E60       ldr r0, [r4, #0x64]
+- 021EDA5E  4902       ldr r1, [pc, #8]
+- 021EDA60  1C22       adds r2, r4, #0
+- 021EDA62  F7F7 FC95  bl #0x21e5390  ; StartAnimTask
+- 021EDA66  BD70       pop {r4, r5, r6, pc}
+- 021EDA68  D8F1       bhi #0x21eda4e
+- 021EDA6A  021E       lsls r6, r3, #8
++ 021EDA3C  61A0       str r0, [r4, #0x18]
++ 021EDA3E  2800       cmp r0, #0
++ 021EDA40  D0EF       beq #0x21eda22  ; MoveX_NoBattler
++ 021EDA42  1C21       adds r1, r4, #0
++ 021EDA44  3114       adds r1, #0x14
++ 021EDA46  F00D FA57  bl #0x21faef8  ; GetMonSpritePos
++ 021EDA4A  1C28       adds r0, r5, #0
++ 021EDA4C  1C31       adds r1, r6, #0
++ 021EDA4E  F7FD FA85  bl #0x21eaf5c  ; GetTransformDirectionX
++ 021EDA52  2800       cmp r0, #0
++ 021EDA54  DC02       bgt #0x21eda5c  ; @@start
++ 021EDA56  89A1       ldrh r1, [r4, #0xc]
++ 021EDA58  4249       rsbs r1, r1, #0
++ 021EDA5A  81A1       strh r1, [r4, #0xc]
++ 021EDA5C  6E60       ldr r0, [r4, #0x64]
++ 021EDA5E  4902       ldr r1, [pc, #8]
++ 021EDA60  1C22       adds r2, r4, #0
++ 021EDA62  F7F7 FC95  bl #0x21e5390  ; StartAnimTask
++ 021EDA66  BD70       pop {r4, r5, r6, pc}
++ 021EDA68  D8F1       bhi #0x21eda4e
++ 021EDA6A  021E       lsls r6, r3, #8
+  021EDA6C  B510       push {r4, lr}
+  021EDA6E  B082       sub sp, #8
